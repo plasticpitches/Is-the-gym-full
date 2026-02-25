@@ -62,28 +62,21 @@ def check_occupancy():
 
         if occupancy < THRESHOLD:
             print("Occupancy below threshold!")
-            if (
-                is_time_between(datetime.time(6, 30), datetime.time(21, 0), nowtime)
-                and datetime.datetime.today().weekday() < 5
-            ) or (
-                is_time_between(datetime.time(8, 0), datetime.time(20, 0), nowtime)
-                and datetime.datetime.today().weekday() > 4
-            ):
-                smtpObj = smtplib.SMTP("smtp.mail.me.com", 587) #icloud smtp server
-                smtpObj.starttls()
-                email = "myemail"
-                password = "mypassword"
-                smtpObj.login(email, password ) # note: you must set up app specific login on icloud website
-                address = "recipientaddress" 
-                msg = "From: {}\r\nTo: {}\r\n\r\nGym Occupancy is {}%".format(
-                    smtpObj.user, address, occupancy
-                )
-                try:
-                    send_status = smtpObj.sendmail(smtpObj.user, address, msg)
-                    if send_status != {}:
-                        print("Error sending message.")
-                finally:
-                    smtpObj.quit()
+            smtpObj = smtplib.SMTP("smtp.mail.me.com", 587) #icloud smtp server
+            smtpObj.starttls()
+            email = "myemail"
+            password = "mypassword"
+            smtpObj.login(email, password ) # note: you must set up app specific login on icloud website
+            address = "recipientaddress" 
+            msg = "From: {}\r\nTo: {}\r\n\r\nGym Occupancy is {}%".format(
+                smtpObj.user, address, occupancy
+            )
+            try:
+                send_status = smtpObj.sendmail(smtpObj.user, address, msg)
+                if send_status != {}:
+                    print("Error sending message.")
+            finally:
+                smtpObj.quit()
 
     except Exception as e:
         print("Error:", e)
@@ -97,5 +90,12 @@ def is_time_between(begin_time, end_time, check_time):
 
 
 while True:
-    check_occupancy()
-    time.sleep(random.uniform(60, 300)) #check every 1-5 minutes
+    if (
+    is_time_between(datetime.time(6, 30), datetime.time(21, 0), datetime.datetime.now().time())
+    and datetime.datetime.today().weekday() < 5
+    ) or (
+    is_time_between(datetime.time(8, 0), datetime.time(20, 0), datetime.datetime.now().time())
+    and datetime.datetime.today().weekday() > 4
+    ):
+        check_occupancy()
+        time.sleep(random.uniform(60, 300)) #check every 1-5 minutes
